@@ -58,7 +58,7 @@ def predict(v):
     top = sorted(contrib.items(), key=lambda kv: abs(kv[1]), reverse=True)[:2]
     drivers = [{"nombre": NAMES[f], "efecto": "sube" if c > 0 else "baja"} for f, c in top]
     warn = [NAMES[f] for f in P["features"] if not (C["rangos"][f]["min"] <= v[f] <= C["rangos"][f]["max"])]
-    return {"zona": zone, "probabilidad": round(p, 4), "factores": drivers, "fuera_de_rango": warn, "explicacion": explicar(zone, drivers)}
+    return {"zona": zone, "probabilidad": round(p, 4), "factores": drivers, "fuera_de_rango": warn, "contribuciones": [{"nombre": NAMES[f], "valor": round(c, 3)} for f, c in sorted(contrib.items(), key=lambda kv: abs(kv[1]), reverse=True)], "explicacion": explicar(zone, drivers)}
 
 def lambda_handler(event, context):
     http = event.get("requestContext", {}).get("http", {})

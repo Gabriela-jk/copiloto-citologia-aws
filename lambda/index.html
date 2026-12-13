@@ -10,6 +10,7 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 40px}h1{font-size:1.5rem;ma
 input{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:1rem}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{padding:10px 14px;border-radius:8px;border:1px solid var(--ac);background:var(--card);color:var(--ac);font-size:1rem;cursor:pointer}
 button.p{background:var(--ac);color:#fff}#res h2{margin:.2em 0}.alto{border-left:6px solid #c53030}.incierto{border-left:6px solid #d69e2e}.bajo{border-left:6px solid #2f855a}
+.bar{display:grid;grid-template-columns:150px 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:.85rem}.track{position:relative;height:14px;background:var(--bd);border-radius:7px}.track:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mu)}.fill{position:absolute;top:0;bottom:0;border-radius:7px}@media(max-width:520px){.bar{grid-template-columns:105px 1fr 40px}}
 </style></head><body><main>
 <h1>Copiloto de apoyo para citología</h1>
 <p>Ingresa 6 mediciones de una muestra y recibe una recomendación clara sobre el siguiente paso.</p>
@@ -36,6 +37,9 @@ res.className="card "+j.zona;res.textContent="";const h=document.createElement("
 const p=document.createElement("p");p.textContent=TXT[j.zona][1];res.append(h,p);if(j.explicacion){const e=document.createElement("p");e.textContent=j.explicacion;const g=document.createElement("small");g.style.display="block";g.style.margin="6px 0 14px";g.textContent="Explicación generada con Amazon Bedrock; puede contener errores.";res.append(e,g)}
 const u=document.createElement("ul");j.factores.forEach(x=>{const li=document.createElement("li");li.textContent=x.nombre+" "+(x.efecto==="sube"?"aumentó":"redujo")+" el riesgo estimado";u.append(li)});
 const t=document.createElement("small");t.style.display="block";t.textContent="Qué más influyó: ";res.append(t,u);
+if(j.contribuciones){const bx=document.createElement("div");const tt=document.createElement("small");tt.style.display="block";tt.style.margin="14px 0 4px";tt.textContent="Aporte de cada variable (rojo: aumenta el riesgo estimado; verde: lo reduce):";bx.append(tt);
+const mx=Math.max(...j.contribuciones.map(c=>Math.abs(c.valor)),0.001);
+j.contribuciones.forEach(c=>{const r=document.createElement("div");r.className="bar";r.setAttribute("aria-label",c.nombre+": "+(c.valor>=0?"aumenta":"reduce")+" el riesgo estimado");const l=document.createElement("span");l.textContent=c.nombre;const t=document.createElement("div");t.className="track";const f=document.createElement("div");f.className="fill";const w=Math.abs(c.valor)/mx*50;f.style.width=w+"%";f.style.left=c.valor>=0?"50%":(50-w)+"%";f.style.background=c.valor>=0?"#c53030":"#2f855a";t.append(f);const n=document.createElement("small");n.textContent=(c.valor>=0?"+":"")+c.valor.toFixed(1);r.append(l,t,n);bx.append(r)});res.append(bx)}
 const q=document.createElement("small");q.textContent="Probabilidad estimada por el modelo: "+Math.round(j.probabilidad*100)+" %. Herramienta educativa, no diagnóstico.";res.append(q);
 if(j.fuera_de_rango.length){const w=document.createElement("p");w.textContent="Atención: hay valores fuera del rango de los datos de entrenamiento ("+j.fuera_de_rango.join(", ")+"); el resultado es menos fiable.";res.append(w)}
 }catch(e){res.textContent="No se pudo conectar. Intenta de nuevo."}}
