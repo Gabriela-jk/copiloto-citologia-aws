@@ -31,6 +31,20 @@ El modelo es una regresión logística de **6 variables** (radio, textura, punto
 
 La zona "no concluyente" es deliberada: el modelo reconoce cuándo no está seguro. Los umbrales se eligieron con validación cruzada sobre los 569 casos: con 0.05, de 272 casos en riesgo bajo 2 eran malignos (~0.7 %), y ningún benigno quedó en riesgo alto. La app también muestra qué variables pesaron más.
 
+## Casos de uso
+- **Educación:** estudiantes de salud o de IA exploran cómo una predicción se traduce en una recomendación y por qué importa expresar la incertidumbre.
+- **Capacitación:** simulador para personal técnico que aprende a interpretar resultados de citología, con casos de ejemplo de cada zona.
+- **Desarrollo y empresas:** plantilla reutilizable de "predicción → recomendación" sin servidores, con explicación generada por IA y respaldo si falla; se adapta cambiando el dataset y el modelo.
+
+## Eficiencia frente a alternativas
+| Decisión de diseño | Beneficio |
+|---|---|
+| Sin endpoint de SageMaker encendido | Se paga por invocación, no por hora de servidor |
+| Predicción calculada con los coeficientes exportados (sin cargar scikit-learn) | Paquete de despliegue muy pequeño (~6 KB comprimido) y arranque rápido |
+| Lambda con URL pública, un solo archivo de código | Escala con las peticiones y es fácil de mantener |
+| Caché de explicaciones y respaldo de textos fijos | Menos llamadas a Bedrock, menor costo y la app funciona aunque Bedrock falle |
+| Bedrock solo recibe la zona y los nombres de las variables | Minimiza los datos enviados; el modelo de IA generativa no decide nada |
+
 ## Datos
 [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast-cancer-wisconsin-diagnostic), UCI. Datos públicos y anonimizados; no se usa información personal.
 
