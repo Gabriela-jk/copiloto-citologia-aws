@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copiloto de apoyo para citología</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mu:#5d6b7a;--bd:#d9dee5;--ac:#2b6cb0}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b222b;--tx:#e8edf3;--mu:#9aa7b6;--bd:#2c3744;--ac:#63a4e8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}h1{font-size:1.5rem;margin:.2em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:14px 0}
+.aviso{border-left:4px solid #d69e2e}label{display:block;font-weight:600;margin-top:10px}small{color:var(--mu)}
+input{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:1rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{padding:10px 14px;border-radius:8px;border:1px solid var(--ac);background:var(--card);color:var(--ac);font-size:1rem;cursor:pointer}
+button.p{background:var(--ac);color:#fff}#res h2{margin:.2em 0}.alto{border-left:6px solid #c53030}.incierto{border-left:6px solid #d69e2e}.bajo{border-left:6px solid #2f855a}
+</style></head><body><main>
+<h1>Copiloto de apoyo para citología</h1>
+<p>Ingresa 6 mediciones de una muestra y recibe una recomendación clara sobre el siguiente paso.</p>
+<div class="card aviso"><b>Herramienta educativa.</b> Usa datos públicos (Breast Cancer Wisconsin) y <b>no es un diagnóstico médico</b>. Ante cualquier duda, consulta a un profesional de la salud.</div>
+<div class="card"><b>Cargar un caso de ejemplo</b><div class="row">
+<button id="e-bajo">Riesgo bajo</button><button id="e-incierto">Caso incierto</button><button id="e-alto">Riesgo alto</button></div></div>
+<form id="f" class="card" onsubmit="return false"><div id="campos"></div><div class="row"><button class="p" id="go">Obtener recomendación</button></div></form>
+<div id="res" class="card" hidden aria-live="polite"></div></main>
+<script>
+const $=id=>document.getElementById(id);let CFG;
+const TXT={alto:["Riesgo alto","Se recomienda derivar pronto a un especialista para estudios de confirmación."],
+incierto:["Resultado no concluyente","El modelo no está seguro. Se sugiere ampliar los estudios antes de decidir."],
+bajo:["Riesgo bajo según el modelo","Esto no descarta la enfermedad: continúe el seguimiento médico habitual."]};
+fetch("/config").then(r=>r.json()).then(c=>{CFG=c;const box=$("campos");
+c.features.forEach(f=>{const r=c.rangos[f],l=document.createElement("label");l.htmlFor=f;l.textContent=c.nombres[f];
+const i=document.createElement("input");i.id=f;i.type="number";i.step="any";i.min="0";i.required=true;
+const s=document.createElement("small");s.textContent="Rango en los datos: "+r.min+" a "+r.max;box.append(l,i,s)});
+["bajo","incierto","alto"].forEach(k=>$("e-"+k).onclick=()=>{const v=c.ejemplos["riesgo_"+k==="riesgo_incierto"?"incierto":"riesgo_"+k].valores;c.features.forEach(f=>$(f).value=v[f]);enviar()})});
+async function enviar(){const d={};for(const f of CFG.features){d[f]=$(f).value;if(d[f]===""){$("f").reportValidity();return}}
+const res=$("res");res.hidden=false;res.className="card";res.textContent="Calculando...";
+try{const r=await fetch("/predict",{method:"POST",body:JSON.stringify(d)});const j=await r.json();
+if(!r.ok){res.textContent=j.error;return}
+res.className="card "+j.zona;res.textContent="";const h=document.createElement("h2");h.textContent=TXT[j.zona][0];
+const p=document.createElement("p");p.textContent=TXT[j.zona][1];res.append(h,p);
+const u=document.createElement("ul");j.factores.forEach(x=>{const li=document.createElement("li");li.textContent=x.nombre+" "+(x.efecto==="sube"?"aumentó":"redujo")+" el riesgo estimado";u.append(li)});
+const t=document.createElement("small");t.textContent="Qué más influyó: ";res.append(t,u);
+const q=document.createElement("small");q.textContent="Probabilidad estimada por el modelo: "+Math.round(j.probabilidad*100)+" %. Herramienta educativa, no diagnóstico.";res.append(q);
+if(j.fuera_de_rango.length){const w=document.createElement("p");w.textContent="Atención: hay valores fuera del rango de los datos de entrenamiento ("+j.fuera_de_rango.join(", ")+"); el resultado es menos fiable.";res.append(w)}
+}catch(e){res.textContent="No se pudo conectar. Intenta de nuevo."}}
+$("go").onclick=enviar;
+</script></body></html>

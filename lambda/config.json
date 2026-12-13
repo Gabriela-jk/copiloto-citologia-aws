@@ -1,0 +1,74 @@
+{
+  "features": [
+    "radius_mean",
+    "texture_mean",
+    "concave_points_mean",
+    "area_mean",
+    "smoothness_mean",
+    "perimeter_worst"
+  ],
+  "low": 0.05,
+  "high": 0.9,
+  "rangos": {
+    "radius_mean": {
+      "min": 6.981,
+      "max": 28.11
+    },
+    "texture_mean": {
+      "min": 9.71,
+      "max": 39.28
+    },
+    "concave_points_mean": {
+      "min": 0.0,
+      "max": 0.2012
+    },
+    "area_mean": {
+      "min": 143.5,
+      "max": 2501.0
+    },
+    "smoothness_mean": {
+      "min": 0.05263,
+      "max": 0.1634
+    },
+    "perimeter_worst": {
+      "min": 50.41,
+      "max": 251.2
+    }
+  },
+  "ejemplos": {
+    "riesgo_bajo": {
+      "valores": {
+        "radius_mean": 9.731,
+        "texture_mean": 15.34,
+        "concave_points_mean": 0.07857,
+        "area_mean": 300.2,
+        "smoothness_mean": 0.1072,
+        "perimeter_worst": 71.04
+      },
+      "maligno_real": 0
+    },
+    "incierto": {
+      "valores": {
+        "radius_mean": 14.69,
+        "texture_mean": 13.98,
+        "concave_points_mean": 0.063,
+        "area_mean": 656.1,
+        "smoothness_mean": 0.1031,
+        "perimeter_worst": 114.1
+      },
+      "maligno_real": 0
+    },
+    "riesgo_alto": {
+      "valores": {
+        "radius_mean": 14.9,
+        "texture_mean": 22.53,
+        "concave_points_mean": 0.09711,
+        "area_mean": 685.0,
+        "smoothness_mean": 0.09947,
+        "perimeter_worst": 125.4
+      },
+      "maligno_real": 1
+    }
+  },
+  "sklearn_version": "1.9.1"
+}
