@@ -33,9 +33,9 @@ const res=$("res");res.hidden=false;res.className="card";res.textContent="Calcul
 try{const r=await fetch("/predict",{method:"POST",body:JSON.stringify(d)});const j=await r.json();
 if(!r.ok){res.textContent=j.error;return}
 res.className="card "+j.zona;res.textContent="";const h=document.createElement("h2");h.textContent=TXT[j.zona][0];
-const p=document.createElement("p");p.textContent=TXT[j.zona][1];res.append(h,p);
+const p=document.createElement("p");p.textContent=TXT[j.zona][1];res.append(h,p);if(j.explicacion){const e=document.createElement("p");e.textContent=j.explicacion;const g=document.createElement("small");g.style.display="block";g.style.margin="6px 0 14px";g.textContent="Explicación generada con Amazon Bedrock; puede contener errores.";res.append(e,g)}
 const u=document.createElement("ul");j.factores.forEach(x=>{const li=document.createElement("li");li.textContent=x.nombre+" "+(x.efecto==="sube"?"aumentó":"redujo")+" el riesgo estimado";u.append(li)});
-const t=document.createElement("small");t.textContent="Qué más influyó: ";res.append(t,u);
+const t=document.createElement("small");t.style.display="block";t.textContent="Qué más influyó: ";res.append(t,u);
 const q=document.createElement("small");q.textContent="Probabilidad estimada por el modelo: "+Math.round(j.probabilidad*100)+" %. Herramienta educativa, no diagnóstico.";res.append(q);
 if(j.fuera_de_rango.length){const w=document.createElement("p");w.textContent="Atención: hay valores fuera del rango de los datos de entrenamiento ("+j.fuera_de_rango.join(", ")+"); el resultado es menos fiable.";res.append(w)}
 }catch(e){res.textContent="No se pudo conectar. Intenta de nuevo."}}
