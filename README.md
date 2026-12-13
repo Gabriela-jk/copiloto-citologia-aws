@@ -29,7 +29,7 @@ El modelo es una regresión logística de **6 variables** (radio, textura, punto
 
 **Bedrock no decide nada:** la zona sale del modelo entrenado en SageMaker; Bedrock solo redacta la explicación (máx. 60 palabras, sin diagnóstico). Se le envían únicamente la zona y los nombres de las variables, nunca los valores ingresados. Si Bedrock no está disponible, la app muestra textos fijos y sigue funcionando; las explicaciones repetidas se reutilizan con una caché en memoria para limitar costos.
 
-La zona "no concluyente" es deliberada: el modelo reconoce cuándo no está seguro. Los umbrales se eligieron con validación cruzada sobre los 569 casos: con 0.05, de 272 casos en riesgo bajo 2 eran malignos (~0.7 %), y ningún benigno quedó en riesgo alto. La app también muestra qué variables pesaron más.
+La zona "no concluyente" es deliberada: el modelo reconoce cuándo no está seguro. Los umbrales se eligieron con validación cruzada sobre los 569 casos: con 0.05, de 272 casos en riesgo bajo 2 eran malignos (~0.7 %), y ningún benigno quedó en riesgo alto. La app también muestra, con barras horizontales, cuánto aportó cada una de las seis variables al resultado (rojo: aumenta el riesgo estimado; verde: lo reduce), de modo que la explicación se ve y no solo se lee.
 
 ## Casos de uso
 - **Educación:** estudiantes de salud o de IA exploran cómo una predicción se traduce en una recomendación y por qué importa expresar la incertidumbre.
