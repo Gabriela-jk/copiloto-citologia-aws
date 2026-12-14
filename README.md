@@ -6,7 +6,7 @@ Una predicción numérica es difícil de interpretar. Este proyecto convierte la
 
 **Herramienta educativa.** Usa datos públicos y **no es un diagnóstico médico**. Ante cualquier duda, consulta a un profesional de la salud.
 
-## Demo
+# Demo
 - **App en línea:** https://be5xecfxv2h6zak2o3vvoc5s4a0dufjy.lambda-url.us-east-2.on.aws/
 - **Video (≤ 5 min):** _pendiente: agregar enlace_
 
